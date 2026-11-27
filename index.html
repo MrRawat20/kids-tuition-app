@@ -18,7 +18,7 @@
      its colours and font; theme.js turns those choices into the token values on <html> (see theme.js).
    - Original: the playful orange/teal/yellow sticker look. Its tokens live below under html[data-ui="original"] and are never touched by the customiser. */
 
-html:not([data-ui="original"]){--bg:#EEF6FF;--bg-top:#CAE2FA;--art:#5783B0;--surface:#FFFFFF;--surface2:#F2F3F5;--ink:#1F3350;--muted:#687484;--line:#E4E7EA;--edge:#D2D6DC;--orange:#BCDCF9;--on-orange:#111827;--teal:#A9A0EB;--on-teal:#111827;--yellow:#7DB9F0;--on-yellow:#111827;--accent:#4B6F90;--on-accent:#FFFFFF;--accent-soft:#E9EEF2;--nav:#F7FAFF;--nav-ink:#111827;--nav-muted:#686E79;--ok:#0E7A45;--ok-soft:#DDECE5;--warn:#8F4200;--warn-soft:#EFE5DB;--bad:#B3261E;--bad-soft:#F4E1DF;--on-bad:#FFFFFF;--f-body:'Inter','Noto Sans','Noto Sans Devanagari','Mukta',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;--f-display:'Inter','Noto Sans','Noto Sans Devanagari','Mukta',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color-scheme:light}
+html:not([data-ui="original"]){--bg:#EEF6FF;--bg-top:#CAE2FA;--art:#3B5B80;--surface:#FFFFFF;--surface2:#F2F3F5;--ink:#1F3350;--muted:#687484;--line:#E4E7EA;--edge:#D2D6DC;--orange:#BCDCF9;--on-orange:#111827;--teal:#A9A0EB;--on-teal:#111827;--yellow:#7DB9F0;--on-yellow:#111827;--accent:#4B6F90;--on-accent:#FFFFFF;--accent-soft:#E9EEF2;--nav:#F7FAFF;--nav-ink:#111827;--nav-muted:#686E79;--ok:#0E7A45;--ok-soft:#DDECE5;--warn:#8F4200;--warn-soft:#EFE5DB;--bad:#B3261E;--bad-soft:#F4E1DF;--on-bad:#FFFFFF;--f-body:'Inter','Noto Sans','Noto Sans Devanagari','Mukta',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;--f-display:'Inter','Noto Sans','Noto Sans Devanagari','Mukta',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color-scheme:light}
 
 :root{
   --ok:#0E7A45;--ok-soft:#DDF3E8;--warn:#8F4200;--warn-soft:#FFE3BF;--bad:#B3261E;--bad-soft:#FDE0DC;--on-bad:#FFFFFF;
@@ -371,16 +371,31 @@ html:not([data-ui="original"]) .sheet-head{border-bottom-color:transparent}
 .ap-preset b{width:14px;height:14px;border-radius:50%;border:1px solid rgba(0,0,0,.12)}
 .ap-preset[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
 
+#view{position:relative;z-index:1}
 /* ===== School stationery background (Normal theme only) =====
    A fixed layer behind everything (z-index:-1): it cannot be clicked, selected or drawn over content. Opacity is very low. */
-#bgArt{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;user-select:none;-webkit-user-select:none;color:var(--art,transparent);opacity:.055}
+#bgArt{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;user-select:none;-webkit-user-select:none;color:var(--art,transparent);opacity:.06}
 #bgArt svg{position:absolute;inset:0;width:100%;height:100%}
 #bgArt .art-m{display:none}
 #bgArt .symdefs{position:absolute;width:0;height:0}
-#bgArt use{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#bgArt use{fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 html[data-ui="original"] #bgArt{display:none}
-@media (max-width:640px){#bgArt .art-d{display:none}#bgArt .art-m{display:block}}
+@media (max-width:640px){#bgArt use{stroke-width:3}#bgArt .art-d{display:none}#bgArt .art-m{display:block}}
 @media print{#bgArt{display:none}}
+
+/* ===== Google sign-in screen ===== */
+.auth{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:20px;overflow-y:auto;background:var(--bg);background-image:linear-gradient(180deg,var(--bg-top,var(--bg)) 0%,var(--bg) 100%)}
+.auth-card{width:100%;max-width:400px;padding:28px 22px 22px;text-align:center;background:var(--surface);border:var(--bw3) solid var(--edge);border-radius:var(--r);box-shadow:var(--sh-lg)}
+.auth-t{font-size:30px;margin-bottom:6px}
+.auth-s{color:var(--muted);font-size:15px;margin-bottom:18px}
+.auth-m{font-weight:600;margin-bottom:16px}
+.auth-btn{display:grid;justify-items:center;min-height:44px;margin-bottom:12px}
+.auth-wait{display:grid;place-items:center;min-height:44px}
+.auth-err{margin:0 0 12px;padding:10px 12px;border-radius:10px;background:var(--bad-soft);color:var(--bad);font-weight:600;font-size:14px}
+.auth-h{margin-bottom:10px}
+.auth-link{color:var(--accent);font-size:14px}
+.auth-btn .btn{max-width:320px}
+.auth-btn .btn svg{flex:none}
 </style>
 <div id="bgArt" aria-hidden="true"><svg class="symdefs" aria-hidden="true" focusable="false"><defs>
 <symbol id="i-pencil" viewBox="0 0 100 100"><path d="M18 82l4-17L68 19l13 13-46 46z"/><path d="M22 65l13 13M62 25l13 13M18 82l10-3"/><path d="M68 19l5-5 13 13-5 5"/></symbol>
@@ -392,12 +407,13 @@ html[data-ui="original"] #bgArt{display:none}
 <symbol id="i-book" viewBox="0 0 100 100"><path d="M50 28c-8-6-24-8-36-6v52c12-2 28 0 36 6 8-6 24-8 36-6V22c-12-2-28 0-36 6z"/><path d="M50 28v52M22 34c8 0 16 1 22 4M22 46c8 0 16 1 22 4M78 34c-8 0-16 1-22 4M78 46c-8 0-16 1-22 4"/></symbol>
 <symbol id="i-clip" viewBox="0 0 100 100"><path d="M64 30L36 58a9 9 0 0 0 13 13l30-31a15 15 0 0 0-21-21L27 51a21 21 0 0 0 30 30l22-22"/></symbol>
 <symbol id="i-crayon" viewBox="0 0 100 100"><path d="M22 74l4 10 10-4L74 30 62 18z" transform="translate(0 0)"/><path d="M30 66l12 12M54 32l12 12M62 18l8-6 14 14-6 8"/></symbol>
-</defs></svg><svg class="art-d" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" focusable="false"><use href="#i-pencil" x="250" y="60" width="110" height="110" transform="rotate(-28 305.0 115.0)"/><use href="#i-notebook" x="1170" y="40" width="120" height="120" transform="rotate(12 1230.0 100.0)"/><use href="#i-bag" x="280" y="380" width="130" height="130" transform="rotate(-8 345.0 445.0)"/><use href="#i-ruler" x="1230" y="300" width="130" height="130" transform="rotate(-18 1295.0 365.0)"/><use href="#i-book" x="1200" y="560" width="140" height="140" transform="rotate(6 1270.0 630.0)"/><use href="#i-eraser" x="240" y="680" width="100" height="100" transform="rotate(14 290.0 730.0)"/><use href="#i-pen" x="1000" y="730" width="110" height="110" transform="rotate(-35 1055.0 785.0)"/><use href="#i-clip" x="1330" y="760" width="80" height="80" transform="rotate(22 1370.0 800.0)"/><use href="#i-crayon" x="420" y="780" width="100" height="100" transform="rotate(30 470.0 830.0)"/><use href="#i-clip" x="230" y="250" width="70" height="70" transform="rotate(-14 265.0 285.0)"/><use href="#i-crayon" x="1120" y="200" width="90" height="90" transform="rotate(-24 1165.0 245.0)"/><use href="#i-pencil" x="1280" y="650" width="100" height="100" transform="rotate(40 1330.0 700.0)"/></svg><svg class="art-m" viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice" focusable="false"><use href="#i-pencil" x="-14" y="70" width="80" height="80" transform="rotate(-24 26.0 110.0)"/><use href="#i-book" x="320" y="150" width="86" height="86" transform="rotate(10 363.0 193.0)"/><use href="#i-notebook" x="-18" y="420" width="84" height="84" transform="rotate(-10 24.0 462.0)"/><use href="#i-ruler" x="318" y="560" width="90" height="90" transform="rotate(-20 363.0 605.0)"/><use href="#i-bag" x="-10" y="700" width="84" height="84" transform="rotate(12 32.0 742.0)"/><use href="#i-eraser" x="330" y="760" width="66" height="66" transform="rotate(18 363.0 793.0)"/></svg></div>
+</defs></svg><svg class="art-d" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" focusable="false"><use href="#i-pencil" x="250" y="60" width="110" height="110" transform="rotate(-28 305.0 115.0)"/><use href="#i-notebook" x="1170" y="40" width="120" height="120" transform="rotate(12 1230.0 100.0)"/><use href="#i-bag" x="280" y="380" width="130" height="130" transform="rotate(-8 345.0 445.0)"/><use href="#i-ruler" x="1230" y="300" width="130" height="130" transform="rotate(-18 1295.0 365.0)"/><use href="#i-book" x="1200" y="560" width="140" height="140" transform="rotate(6 1270.0 630.0)"/><use href="#i-eraser" x="240" y="680" width="100" height="100" transform="rotate(14 290.0 730.0)"/><use href="#i-pen" x="1000" y="730" width="110" height="110" transform="rotate(-35 1055.0 785.0)"/><use href="#i-clip" x="1330" y="760" width="80" height="80" transform="rotate(22 1370.0 800.0)"/><use href="#i-crayon" x="420" y="780" width="100" height="100" transform="rotate(30 470.0 830.0)"/><use href="#i-clip" x="230" y="250" width="70" height="70" transform="rotate(-14 265.0 285.0)"/><use href="#i-crayon" x="1120" y="200" width="90" height="90" transform="rotate(-24 1165.0 245.0)"/><use href="#i-pencil" x="1280" y="650" width="100" height="100" transform="rotate(40 1330.0 700.0)"/></svg><svg class="art-m" viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice" focusable="false"><use href="#i-pencil" x="-14" y="70" width="104" height="104" transform="rotate(-24 26.0 110.0)"/><use href="#i-book" x="320" y="150" width="111.8" height="111.8" transform="rotate(10 363.0 193.0)"/><use href="#i-notebook" x="-18" y="420" width="109.2" height="109.2" transform="rotate(-10 24.0 462.0)"/><use href="#i-ruler" x="318" y="560" width="117" height="117" transform="rotate(-20 363.0 605.0)"/><use href="#i-bag" x="-10" y="700" width="109.2" height="109.2" transform="rotate(12 32.0 742.0)"/><use href="#i-eraser" x="330" y="760" width="85.8" height="85.8" transform="rotate(18 363.0 793.0)"/></svg></div>
 <header class="top" id="top"><div class="wrap top-in"><div class="top-t"><div class="eyebrow">Kids Tuition Classes</div><h1><span>Dashboard</span></h1></div></div></header>
 <main class="wrap" id="view"><div class="loading"><div class="spin"></div>Opening your register…</div></main>
 <button class="fab" id="fab" data-act="addStudent" hidden><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add student</button>
 <nav class="nav" id="nav" aria-label="Main"></nav>
 <div id="sheetRoot"></div>
+<div id="authRoot"></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <script>/* Appearance: the Normal / Professional theme can be customised (colours and font); the Original theme never changes.
    How it works
@@ -467,7 +483,7 @@ function apPalette(custom,presetId){
 }
 /* Every token the stylesheet reads, worked out from 7 colours and a font. */
 function apTokens(p,fontId){
-  const dark=apLum(p.card)<.35,top=apMix(p.bg,p.primary,.32),artC=apMix(p.primary,p.text,.4),accent=apReadable(p.primary,p.card,4.5),navOn=apOn(p.sidebar);
+  const dark=apLum(p.card)<.35,top=apMix(p.bg,p.primary,.32),artC=apMix(p.primary,p.text,.7),accent=apReadable(p.primary,p.card,4.5),navOn=apOn(p.sidebar);
   const st=dark?{ok:'#62D69C',warn:'#F3B35F',bad:'#FF9A92',onBad:'#2A0A0A'}:{ok:'#0E7A45',warn:'#8F4200',bad:'#B3261E',onBad:'#FFFFFF'};
   const stack=apStack(fontId);
   return {
@@ -536,6 +552,8 @@ function apApply(st){
   if(window.NativeBridge&&window.NativeBridge.setStatusBar)window.NativeBridge.setStatusBar(header);
 }
 const apCurrent=()=>AP_DRAFT||AP_SAVED;
+/* Colours in force for the Normal theme (null in the Original theme); the receipt uses these. */
+function apCurrentPalette(){const c=apCurrent();return c.ui==='normal'?apPalette(c.custom,c.preset):null;}
 /* Font family for canvas drawing (receipts). null = Original theme, which keeps its own fonts. */
 function apCanvasFamily(){const c=apCurrent();return c.ui==='normal'?apFont(c.font||AP_DEFAULT_FONT).family:null;}
 /* Leave the Appearance screen without saving: put back what is saved. */
@@ -1653,10 +1671,20 @@ function go(tab,sub){
 const RC={W:1480,H:2100,ORANGE:'#FF6A00',TEAL:'#07979A',TEAL_D:'#056E70',YELLOW:'#F9C800',INK:'#1E1611',MUTED:'#6B5645',CREAM:'#FFF4E6',GREEN:'#0E7A45',GREEN_SOFT:'#DDF3E8',AMBER:'#8F4200',AMBER_SOFT:'#FFE3BF'};
 /* Font templates: "%" is replaced by the size in pixels. */
 const RC_ORIG_DISPLAY="'Chewy','Baloo 2',system-ui,sans-serif",RC_ORIG_BODY="'Baloo 2','Mukta',system-ui,sans-serif";
+const RC_ORIG={...RC,ON_Y:RC.INK,ON_O:'#FFFFFF',PAPER:'#fff',STRIPE:'#FFE8CC'};Object.assign(RC,{ON_Y:RC.INK,ON_O:'#FFFFFF',PAPER:'#fff',STRIPE:'#FFE8CC'});
+let RC_THEMED=false;   /* true = Normal theme design (soft pastel, no ribbons) */
 let RC_FAM=null;   /* theme font (Normal theme) or null for the Original look; set before each drawing by rcPickFonts() */
 let FD="400 % "+RC_ORIG_DISPLAY;
 const fb=w=>w+" % "+(RC_FAM?"'"+RC_FAM+"','Noto Sans','Mukta',system-ui,sans-serif":RC_ORIG_BODY);
+function rcPickColors(){
+  const p=(typeof apCurrentPalette==='function')?apCurrentPalette():null;
+  RC_THEMED=!!p;
+  if(!p){Object.assign(RC,RC_ORIG);return;}
+  Object.assign(RC,{ORANGE:p.header,ON_O:apOn(p.header),TEAL:p.secondary,TEAL_D:apReadable(p.secondary,'#FFFFFF',4.5),YELLOW:p.primary,ON_Y:apOn(p.primary),
+    INK:p.text,MUTED:apReadable(apMix(p.text,'#FFFFFF',.4),'#FFFFFF',4.5),CREAM:apMix('#FFFFFF',p.primary,.1),EDGE:apMix('#FFFFFF',p.text,.22),STRIPE:apMix('#FFFFFF',p.primary,.2),PAPER:'#FFFFFF'});
+}
 function rcPickFonts(){
+  rcPickColors();
   RC_FAM=(typeof apCanvasFamily==='function')?apCanvasFamily():null;
   FD=RC_FAM?"600 % '"+RC_FAM+"','Noto Sans','Mukta',system-ui,sans-serif":"400 % "+RC_ORIG_DISPLAY;
 }
@@ -1671,6 +1699,7 @@ async function loadReceiptFonts(){
 }
 function loadImage(src){return new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>rej(new Error('image'));im.src=src;});}
 function rcSlant(g,x,y,w,h,skew,fill){
+  if(RC_THEMED){if(h===30){y+=62;h=8;}rcRound(g,x,y,w,h,Math.min(18,h/2));g.fillStyle=fill;g.fill();return;}
   g.beginPath();g.moveTo(x+skew,y);g.lineTo(x+w,y);g.lineTo(x+w-skew,y+h);g.lineTo(x,y+h);g.closePath();
   g.fillStyle=fill;g.fill();
 }
@@ -1691,6 +1720,15 @@ function rcText(g,t,x,y,font,size,color,align,maxW){
 
 /* orange header band with the title ribbons and the tagline (shared by receipts and fee due notices) */
 function rcHeader(g,W,tuition){
+  if(RC_THEMED){
+    const gr=g.createLinearGradient(0,0,0,520);gr.addColorStop(0,RC.ORANGE);gr.addColorStop(1,apMix(RC.ORANGE,'#FFFFFF',.6));
+    g.fillStyle=gr;g.fillRect(0,0,W,520);
+    g.fillStyle=RC.YELLOW;g.fillRect(0,506,W,14);
+    rcText(g,(tuition||'Kids Tuition Classes').trim(),W/2,290,FD,118,RC.INK,'center',W-200);
+    rcRound(g,W/2-90,336,180,10,5);g.fillStyle=RC.TEAL;g.fill();
+    rcText(g,'“'+TAGLINE+'”',W/2,600,FD,50,RC.INK,'center',W-140);
+    return;
+  }
   /* header band: orange with the banner's corner circles, teal and yellow ribbons */
   g.fillStyle=RC.ORANGE;g.fillRect(0,0,W,520);
   g.fillStyle=RC.TEAL;g.beginPath();g.arc(70,0,250,0,Math.PI*2);g.fill();
@@ -1717,7 +1755,7 @@ async function renderReceipt(c){
   const W=RC.W,H=RC.H,cv=document.createElement('canvas');
   cv.width=W;cv.height=H;
   const g=cv.getContext('2d');
-  g.fillStyle='#fff';g.fillRect(0,0,W,H);
+  g.fillStyle=RC.PAPER;g.fillRect(0,0,W,H);
 
   rcHeader(g,W,c.tuition);
 
@@ -1733,9 +1771,9 @@ async function renderReceipt(c){
   const x0=90,w0=W-180,rh=80,y0=850;
   g.fillStyle=RC.CREAM;rcRound(g,x0,y0,w0,rh*rows.length,26);g.fill();
   g.save();rcRound(g,x0,y0,w0,rh*rows.length,26);g.clip();
-  rows.forEach((r,i)=>{if(i%2===1){g.fillStyle='#FFE8CC';g.fillRect(x0,y0+i*rh,w0,rh);}});
+  rows.forEach((r,i)=>{if(i%2===1){g.fillStyle=RC.STRIPE;g.fillRect(x0,y0+i*rh,w0,rh);}});
   g.restore();
-  g.lineWidth=7;g.strokeStyle=RC.INK;rcRound(g,x0,y0,w0,rh*rows.length,26);g.stroke();
+  g.lineWidth=RC_THEMED?3:7;g.strokeStyle=RC_THEMED?RC.EDGE:RC.INK;rcRound(g,x0,y0,w0,rh*rows.length,26);g.stroke();
   rows.forEach((r,i)=>{
     const by=y0+i*rh+rh/2+13;
     rcText(g,r[0],x0+44,by,fb(600),34,RC.MUTED,'left');
@@ -1750,9 +1788,9 @@ async function renderReceipt(c){
   /* amount actually received in this payment */
   const ay=y0+rh*rows.length+36,ah=146;
   rcSlant(g,80,ay,W-160,ah,26,RC.YELLOW);
-  g.lineWidth=7;g.strokeStyle=RC.INK;g.beginPath();g.moveTo(106,ay);g.lineTo(W-80,ay);g.lineTo(W-106,ay+ah);g.lineTo(80,ay+ah);g.closePath();g.stroke();
-  rcText(g,'Amount Received',150,ay+92,fb(700),44,RC.INK,'left');
-  rcText(g,inr(c.amount),W-150,ay+108,FD,100,RC.INK,'right',700);
+  if(RC_THEMED){g.lineWidth=3;g.strokeStyle=RC.EDGE;rcRound(g,80,ay,W-160,ah,18);g.stroke();}else{g.lineWidth=7;g.strokeStyle=RC.INK;g.beginPath();g.moveTo(106,ay);g.lineTo(W-80,ay);g.lineTo(W-106,ay+ah);g.lineTo(80,ay+ah);g.closePath();g.stroke();}
+  rcText(g,'Amount Received',150,ay+92,fb(700),44,RC.ON_Y,'left');
+  rcText(g,inr(c.amount),W-150,ay+108,FD,100,RC.ON_Y,'right',700);
 
   /* what the payment did to the dues */
   let ly=ay+ah+54;
@@ -1768,12 +1806,12 @@ async function renderReceipt(c){
   const fy=1862;
   if(c.teacher)rcText(g,c.teacher,W/2,fy,FD,62,RC.INK,'center',900);
   if(c.qual)rcText(g,c.qual,W/2,fy+48,fb(600),38,RC.TEAL_D,'center',900);
-  if(c.phone){rcSlant(g,W/2-330,fy+68,660,84,20,RC.YELLOW);rcText(g,c.phone,W/2,fy+128,fb(700),50,RC.INK,'center',560);}
+  if(c.phone){rcSlant(g,W/2-330,fy+68,660,84,20,RC.YELLOW);rcText(g,c.phone,W/2,fy+128,fb(700),50,RC.ON_Y,'center',560);}
   rcText(g,'This is a computer-generated receipt. Thank you!',W/2,H-34,fb(500),30,RC.MUTED,'center');
 
   /* bottom-right corner circles, as on the banner */
-  g.fillStyle=RC.TEAL;g.beginPath();g.arc(W,H,190,0,Math.PI*2);g.fill();
-  g.fillStyle=RC.YELLOW;g.beginPath();g.arc(W-30,H+30,110,0,Math.PI*2);g.fill();
+  if(!RC_THEMED){g.fillStyle=RC.TEAL;g.beginPath();g.arc(W,H,190,0,Math.PI*2);g.fill();
+  g.fillStyle=RC.YELLOW;g.beginPath();g.arc(W-30,H+30,110,0,Math.PI*2);g.fill();}
   return cv;
 }
 async function receiptImage(c){
@@ -1826,7 +1864,7 @@ async function renderNotice(c){
   const W=RC.W,H=RC.H,cv=document.createElement('canvas');
   cv.width=W;cv.height=H;
   const g=cv.getContext('2d');
-  g.fillStyle='#fff';g.fillRect(0,0,W,H);
+  g.fillStyle=RC.PAPER;g.fillRect(0,0,W,H);
   rcHeader(g,W,c.tuition);
 
   rcSlant(g,80,700,640,30,10,RC.YELLOW);
@@ -1838,9 +1876,9 @@ async function renderNotice(c){
   const x0=90,w0=W-180,rh=80,y0=850;
   g.fillStyle=RC.CREAM;rcRound(g,x0,y0,w0,rh*rows.length,26);g.fill();
   g.save();rcRound(g,x0,y0,w0,rh*rows.length,26);g.clip();
-  rows.forEach((r,i)=>{if(i%2===1){g.fillStyle='#FFE8CC';g.fillRect(x0,y0+i*rh,w0,rh);}});
+  rows.forEach((r,i)=>{if(i%2===1){g.fillStyle=RC.STRIPE;g.fillRect(x0,y0+i*rh,w0,rh);}});
   g.restore();
-  g.lineWidth=7;g.strokeStyle=RC.INK;rcRound(g,x0,y0,w0,rh*rows.length,26);g.stroke();
+  g.lineWidth=RC_THEMED?3:7;g.strokeStyle=RC_THEMED?RC.EDGE:RC.INK;rcRound(g,x0,y0,w0,rh*rows.length,26);g.stroke();
   rows.forEach((r,i)=>{
     const by=y0+i*rh+rh/2+13;
     rcText(g,r[0],x0+44,by,fb(600),34,RC.MUTED,'left');
@@ -1859,9 +1897,9 @@ async function renderNotice(c){
 
   const by=ly-4,bh=130;
   rcSlant(g,80,by,W-160,bh,26,paid?RC.GREEN_SOFT:RC.YELLOW);
-  g.lineWidth=7;g.strokeStyle=RC.INK;g.beginPath();g.moveTo(106,by);g.lineTo(W-80,by);g.lineTo(W-106,by+bh);g.lineTo(80,by+bh);g.closePath();g.stroke();
-  rcText(g,paid?'Balance Due':'Remaining Fee Due',150,by+82,fb(700),44,RC.INK,'left');
-  rcText(g,inr(c.remaining),W-150,by+100,FD,96,paid?RC.GREEN:RC.INK,'right',620);
+  if(RC_THEMED){g.lineWidth=3;g.strokeStyle=RC.EDGE;rcRound(g,80,by,W-160,bh,18);g.stroke();}else{g.lineWidth=7;g.strokeStyle=RC.INK;g.beginPath();g.moveTo(106,by);g.lineTo(W-80,by);g.lineTo(W-106,by+bh);g.lineTo(80,by+bh);g.closePath();g.stroke();}
+  rcText(g,paid?'Balance Due':'Remaining Fee Due',150,by+82,fb(700),44,paid?RC.INK:RC.ON_Y,'left');
+  rcText(g,inr(c.remaining),W-150,by+100,FD,96,paid?RC.GREEN:RC.ON_Y,'right',620);
 
   let my=by+bh+58;
   rcWrap(g,c.message,fb(500),34,w0-20).forEach(t=>{rcText(g,t,x0+10,my,fb(500),34,RC.INK,'left');my+=44;});
@@ -1872,10 +1910,10 @@ async function renderNotice(c){
 
   const fy=1880;
   if(c.teacher)rcText(g,c.teacher,W/2,fy,FD,56,RC.INK,'center',900);
-  if(c.phone){rcSlant(g,W/2-300,fy+22,600,76,20,RC.YELLOW);rcText(g,c.phone,W/2,fy+78,fb(700),46,RC.INK,'center',520);}
+  if(c.phone){rcSlant(g,W/2-300,fy+22,600,76,20,RC.YELLOW);rcText(g,c.phone,W/2,fy+78,fb(700),46,RC.ON_Y,'center',520);}
   rcText(g,'This is a fee due notice, not a payment receipt.',W/2,H-34,fb(500),30,RC.MUTED,'center');
-  g.fillStyle=RC.TEAL;g.beginPath();g.arc(W,H,190,0,Math.PI*2);g.fill();
-  g.fillStyle=RC.YELLOW;g.beginPath();g.arc(W-30,H+30,110,0,Math.PI*2);g.fill();
+  if(!RC_THEMED){g.fillStyle=RC.TEAL;g.beginPath();g.arc(W,H,190,0,Math.PI*2);g.fill();
+  g.fillStyle=RC.YELLOW;g.beginPath();g.arc(W-30,H+30,110,0,Math.PI*2);g.fill();}
   return cv;
 }
 async function noticeImage(c){
@@ -2562,13 +2600,183 @@ Object.assign(ACT,{
   }
 });
 
+/* Sign in with Google.
+   - Uses Google Identity Services in the browser (and the GoogleAuth plugin inside the phone app, when it is installed).
+   - Nothing is sent to any server of ours: Google hands the app a signed ID token, the app checks it was issued for this app's
+     Client ID and keeps the person's name and email on this device.
+   - Sign-in is only required once it has been switched on in Settings by a successful test sign-in, so a wrong Client ID can never lock the owner out.
+   - It is a sign-in screen for the app, not encryption: the fee data stays on the device as before. */
+const AUTH_KEY='tfm.google.v1';
+const AUTH_DAYS=30;
+const AUTH_ISS=['accounts.google.com','https://accounts.google.com'];
+const AUTH_ID_RE=/^\d{6,}-[a-z0-9]+\.apps\.googleusercontent\.com$/i;
+let AUTH_RESOLVE=null,AUTH_GSI=null;
+
+/* ---------- saved state: {clientId, enabled, session:{sub,email,name,picture,until}} ---------- */
+function authLoad(){
+  try{const o=JSON.parse(localStorage.getItem(AUTH_KEY)||'null');if(o&&typeof o==='object')return {clientId:String(o.clientId||''),enabled:!!o.enabled,session:o.session&&typeof o.session==='object'?o.session:null};}catch(e){}
+  return {clientId:'',enabled:false,session:null};
+}
+function authSave(st){try{localStorage.setItem(AUTH_KEY,JSON.stringify(st));return true;}catch(e){return false;}}
+function authSet(patch){const st={...authLoad(),...patch};authSave(st);return st;}
+
+/* ---------- token checks (pure) ---------- */
+function authDecode(jwt){
+  try{
+    const part=String(jwt||'').split('.')[1];if(!part)return null;
+    const b=part.replace(/-/g,'+').replace(/_/g,'/'),pad=b+'='.repeat((4-b.length%4)%4);
+    const bin=atob(pad),bytes=Uint8Array.from(bin,c=>c.charCodeAt(0));
+    return JSON.parse(new TextDecoder().decode(bytes));
+  }catch(e){return null;}
+}
+/* Returns '' when the token is acceptable, otherwise a short reason. */
+function authCheck(c,clientId,nowMs){
+  if(!c||typeof c!=='object')return 'Google did not return a valid sign-in.';
+  if(c.aud!==clientId)return 'This sign-in was made for a different app (Client ID mismatch).';
+  if(!AUTH_ISS.includes(c.iss))return 'The sign-in did not come from Google.';
+  if(!(c.exp*1000>nowMs))return 'The sign-in has expired. Please try again.';
+  if(!c.sub||!c.email)return 'Google did not share an email address.';
+  if(c.email_verified===false)return 'This Google email is not verified.';
+  return '';
+}
+const authSessionOf=(c,nowMs)=>({sub:c.sub,email:c.email,name:c.name||c.email,picture:c.picture||'',until:nowMs+AUTH_DAYS*864e5});
+const authSessionOk=(st,nowMs)=>!!(st&&st.session&&st.session.until>nowMs&&st.session.email);
+
+/* ---------- where sign-in can work ---------- */
+const authNative=()=>!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform());
+const authPlugin=()=>window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.GoogleAuth||null;
+function authCanRun(){
+  if(window.claude)return false;                                    /* the Claude preview page: Google refuses its address */
+  if(authNative())return !!authPlugin();
+  const h=location.hostname;
+  return location.protocol==='https:'||h==='localhost'||h==='127.0.0.1';
+}
+/* Is the sign-in screen required right now? */
+const authActive=()=>{const st=authLoad();return !!(st.enabled&&st.clientId&&authCanRun());};
+
+/* ---------- Google script ---------- */
+function authLoadGsi(){
+  if(window.google&&google.accounts&&google.accounts.id)return Promise.resolve();
+  if(AUTH_GSI)return AUTH_GSI;
+  AUTH_GSI=new Promise((ok,bad)=>{
+    const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.async=true;
+    const t=setTimeout(()=>{bad(new Error('timeout'));},12000);
+    s.onload=()=>{clearTimeout(t);ok();};
+    s.onerror=()=>{clearTimeout(t);bad(new Error('load'));};
+    document.head.appendChild(s);
+  }).catch(e=>{AUTH_GSI=null;throw e;});
+  return AUTH_GSI;
+}
+/* Draw Google's own button into `el`; onClaims(claims) runs after the token passes the checks, onError(text) otherwise. */
+async function authRenderButton(el,onClaims,onError){
+  const st=authLoad();
+  const fail=m=>{if(onError)onError(m);};
+  const accept=(c)=>{const why=authCheck(c,st.clientId,Date.now());if(why)return fail(why);onClaims(c);};
+  if(authNative()){
+    const P=authPlugin();
+    el.innerHTML='<button type="button" class="btn btn-ghost" id="authNativeBtn">'+authGLogo()+'Sign in with Google</button>';
+    $('#authNativeBtn').onclick=async()=>{
+      try{
+        await P.initialize({clientId:st.clientId,scopes:['profile','email'],grantOfflineAccess:false});
+        const r=await P.signIn();
+        const c=authDecode(r&&r.authentication&&r.authentication.idToken)||{aud:st.clientId,iss:'accounts.google.com',exp:Date.now()/1000+3600,sub:r&&r.id,email:r&&r.email,name:r&&r.name,picture:r&&r.imageUrl};
+        accept(c);
+      }catch(e){fail('Google sign-in was cancelled or could not finish.');}
+    };
+    return;
+  }
+  el.innerHTML='<div class="auth-wait"><div class="spin"></div></div>';
+  try{await authLoadGsi();}
+  catch(e){el.innerHTML='<button type="button" class="btn btn-ghost" data-act="authRetry">Try again</button>';fail('Could not reach Google. Check your internet connection and try again.');return;}
+  try{
+    google.accounts.id.initialize({client_id:st.clientId,callback:r=>accept(authDecode(r&&r.credential)),auto_select:false,cancel_on_tap_outside:true,itp_support:true});
+    el.innerHTML='';
+    google.accounts.id.renderButton(el,{type:'standard',theme:'outline',size:'large',shape:'pill',text:'signin_with',logo_alignment:'left',width:Math.max(200,Math.min(320,(window.innerWidth||360)-96))});
+  }catch(e){fail('Google sign-in could not start. Check the Client ID in Settings.');}
+}
+const authGLogo=()=>'<svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.2 5.4-4.7 7.1l7.6 5.9c4.4-4.1 6.9-10.1 6.9-17.5z"/><path fill="#FBBC05" d="M10.5 28.7c-.5-1.5-.8-3-.8-4.7s.3-3.2.8-4.7l-7.9-6.1C.9 16.5 0 20.1 0 24s.9 7.5 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.3 0 11.6-2.1 15.5-5.7l-7.6-5.9c-2.1 1.4-4.8 2.3-7.9 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>';
+
+/* ---------- sign-in screen ---------- */
+function authShowLogin(){
+  const root=$('#authRoot');
+  root.innerHTML='<div class="auth" role="dialog" aria-modal="true" aria-label="Sign in"><div class="auth-card">'
+    +'<h1 class="auth-t">'+esc(typeof TUI==='function'?TUI():TUITION)+'</h1><p class="auth-s">'+esc(TAGLINE)+'</p>'
+    +'<p class="auth-m">Sign in with your Google account to open the app.</p>'
+    +'<div class="auth-btn" id="authBtn"></div><p class="auth-err" id="authErr" role="alert" hidden></p>'
+    +'<p class="hint auth-h">Only your name and email are used. Your fee records stay on this device.</p>'
+    +'<button type="button" class="link auth-link" data-act="authTrouble">Trouble signing in?</button></div></div>';
+  document.body.classList.add('lock');
+  authRenderButton($('#authBtn'),c=>{
+    authSet({session:authSessionOf(c,Date.now())});
+    root.innerHTML='';document.body.classList.remove('lock');
+    if(AUTH_RESOLVE){const r=AUTH_RESOLVE;AUTH_RESOLVE=null;r();}
+  },m=>{const e=$('#authErr');if(e){e.textContent=m;e.hidden=false;}});
+}
+/* Called by boot(): resolves straight away when no sign-in is needed, otherwise when the person has signed in. */
+function authGate(){
+  if(!authActive())return Promise.resolve();
+  if(authSessionOk(authLoad(),Date.now()))return Promise.resolve();
+  return new Promise(res=>{AUTH_RESOLVE=res;authShowLogin();});
+}
+
+/* ---------- Settings section ---------- */
+function authSettingsHtml(){
+  const st=authLoad(),ok=authSessionOk(st,Date.now());
+  let h='<h3 class="sub-h">Google sign-in</h3>';
+  if(!authCanRun()){
+    return h+'<p class="msg small">Google sign-in works on your website address (https) and in the phone app once it is set up. It is not active in this preview.</p>';
+  }
+  if(st.enabled&&st.clientId){
+    h+='<p class="msg small">Sign-in is <b>on</b>.'+(ok?' Signed in as <b>'+esc(st.session.name)+'</b> ('+esc(st.session.email)+').':'')+'</p>'
+      +'<div class="stack"><button type="button" class="btn btn-ghost" data-act="authSignOut">Sign out</button>'
+      +'<button type="button" class="btn btn-danger-ghost" data-act="authOff">Turn off Google sign-in</button></div>';
+    return h;
+  }
+  h+='<p class="msg small">Ask people to sign in with Google before the app opens. Paste your Google Client ID, then sign in once to turn it on.</p>'
+    +'<div class="fld"><label for="authClient">Google Client ID</label><input id="authClient" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="1234567890-abc.apps.googleusercontent.com" value="'+esc(st.clientId)+'"></div>'
+    +'<button type="button" class="btn btn-ghost" data-act="authSaveId">Save Client ID</button>';
+  if(st.clientId)h+='<div class="auth-set"><p class="msg small top-gap">Now sign in once to turn sign-in on:</p><div class="auth-btn" id="authSetBtn"></div><p class="auth-err" id="authSetErr" role="alert" hidden></p></div>';
+  return h;
+}
+function authMountSettings(){
+  const sec=document.createElement('div');sec.id='authSec';sec.innerHTML=authSettingsHtml();
+  const anchor=document.querySelector('.sheet-body [data-act="appearance"]');
+  if(!anchor)return;
+  anchor.insertAdjacentElement('afterend',sec);
+  const st=authLoad(),btn=$('#authSetBtn');
+  if(btn&&authCanRun()&&!st.enabled)authRenderButton(btn,c=>{
+    authSet({enabled:true,session:authSessionOf(c,Date.now())});
+    toast('Google sign-in is on. Signed in as '+c.email);
+    const s=$('#authSec');if(s)s.innerHTML=authSettingsHtml();
+  },m=>{const e=$('#authSetErr');if(e){e.textContent=m;e.hidden=false;}});
+}
+const _openSettingsBase=openSettings;
+openSettings=function(){_openSettingsBase.apply(this,arguments);try{authMountSettings();}catch(e){console.error(e);}};
+
+Object.assign(ACT,{
+  authSaveId:()=>{
+    const v=($('#authClient').value||'').trim();
+    if(!AUTH_ID_RE.test(v)){toast('That does not look like a Google Client ID. It ends with .apps.googleusercontent.com');return;}
+    authSet({clientId:v,enabled:false});toast('Client ID saved');openSettings();
+  },
+  authRetry:()=>{if($('#authRoot').firstChild)authShowLogin();else openSettings();},
+  authSignOut:()=>{authSet({session:null});try{if(window.google&&google.accounts)google.accounts.id.disableAutoSelect();}catch(e){}location.reload();},
+  authOff:()=>{if(confirm('Turn off Google sign-in? The app will open without signing in.')){authSet({enabled:false,session:null});toast('Google sign-in is off');const s=$('#authSec');if(s)s.innerHTML=authSettingsHtml();}},
+  authTrouble:()=>{
+    if(confirm('Turn off Google sign-in on this device? Your students and fees are not deleted. You can switch it on again in Settings.')){
+      authSet({enabled:false,session:null});location.reload();
+    }
+  }
+});
+if(typeof module!=='undefined'&&module.exports)module.exports={authDecode,authCheck,authSessionOf,authSessionOk,AUTH_ID_RE};
+
 /* Native layer for the Android / iOS app (Capacitor). In a normal browser or the web artifact this does nothing.
    Capacitor injects its plugins into window.Capacitor.Plugins, so no bundler is needed. */
 (function(){
   const C=window.Capacitor;
   if(!C||!(C.isNativePlatform&&C.isNativePlatform())){window.NativeReady=Promise.resolve();return;}
   const P=C.Plugins||{};
-  const KEY='tuition-fee-manager.v1',KEYS=[KEY,'tfm.appearance.v1'];
+  const KEY='tuition-fee-manager.v1',KEYS=[KEY,'tfm.appearance.v1','tfm.google.v1'];
   document.documentElement.classList.add('native','native-'+C.getPlatform());
 
   /* Durable storage: the app keeps its data in localStorage, and every save is also mirrored to the phone's
@@ -2679,6 +2887,7 @@ document.addEventListener('visibilitychange',()=>{
 async function boot(){
   renderAll();
   if(window.NativeReady)await window.NativeReady;
+  await authGate();
   let db=null;
   try{db=window.claude&&window.claude.use?await window.claude.use('db'):null;}catch(e){db=null;}
   try{
