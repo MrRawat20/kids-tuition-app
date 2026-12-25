@@ -396,6 +396,7 @@ html[data-ui="original"] #bgArt{display:none}
 .auth-link{color:var(--accent);font-size:14px}
 .auth-btn .btn{max-width:320px}
 .auth-btn .btn svg{flex:none}
+.auth-help{margin-top:10px;text-align:left}.auth-help p{margin-bottom:6px}
 </style>
 <div id="bgArt" aria-hidden="true"><svg class="symdefs" aria-hidden="true" focusable="false"><defs>
 <symbol id="i-pencil" viewBox="0 0 100 100"><path d="M18 82l4-17L68 19l13 13-46 46z"/><path d="M22 65l13 13M62 25l13 13M18 82l10-3"/><path d="M68 19l5-5 13 13-5 5"/></symbol>
@@ -2635,20 +2636,21 @@ Object.assign(ACT,{
    - Uses Google Identity Services in the browser (and the GoogleAuth plugin inside the phone app, when it is installed).
    - Nothing is sent to any server of ours: Google hands the app a signed ID token, the app checks it was issued for this app's
      Client ID and keeps the person's name and email on this device.
-   - Sign-in is only required once it has been switched on in Settings by a successful test sign-in, so a wrong Client ID can never lock the owner out.
+   - Sign-in is always required (on any address where Google sign-in can run). The Client ID below is public by design.
    - It is a sign-in screen for the app, not encryption: the fee data stays on the device as before. */
+const AUTH_CLIENT_ID='896913779196-46u0prrp1d135a0rp7hr0870tat8ju01.apps.googleusercontent.com';
 const AUTH_KEY='tfm.google.v1';
 const AUTH_DAYS=30;
 const AUTH_ISS=['accounts.google.com','https://accounts.google.com'];
-const AUTH_ID_RE=/^\d{6,}-[a-z0-9]+\.apps\.googleusercontent\.com$/i;
 let AUTH_RESOLVE=null,AUTH_GSI=null;
 
-/* ---------- saved state: {clientId, enabled, session:{sub,email,name,picture,until}} ---------- */
+/* ---------- saved state: only the signed-in person is stored ---------- */
 function authLoad(){
-  try{const o=JSON.parse(localStorage.getItem(AUTH_KEY)||'null');if(o&&typeof o==='object')return {clientId:String(o.clientId||''),enabled:!!o.enabled,session:o.session&&typeof o.session==='object'?o.session:null};}catch(e){}
-  return {clientId:'',enabled:false,session:null};
+  let session=null;
+  try{const o=JSON.parse(localStorage.getItem(AUTH_KEY)||'null');if(o&&typeof o.session==='object')session=o.session;}catch(e){}
+  return {clientId:AUTH_CLIENT_ID,enabled:true,session};
 }
-function authSave(st){try{localStorage.setItem(AUTH_KEY,JSON.stringify(st));return true;}catch(e){return false;}}
+function authSave(st){try{localStorage.setItem(AUTH_KEY,JSON.stringify({session:st.session||null}));return true;}catch(e){return false;}}
 function authSet(patch){const st={...authLoad(),...patch};authSave(st);return st;}
 
 /* ---------- token checks (pure) ---------- */
@@ -2683,7 +2685,7 @@ function authCanRun(){
   return location.protocol==='https:'||h==='localhost'||h==='127.0.0.1';
 }
 /* Is the sign-in screen required right now? */
-const authActive=()=>{const st=authLoad();return !!(st.enabled&&st.clientId&&authCanRun());};
+const authActive=()=>authCanRun();
 
 /* ---------- Google script ---------- */
 function authLoadGsi(){
@@ -2735,7 +2737,8 @@ function authShowLogin(){
     +'<p class="auth-m">Sign in with your Google account to open the app.</p>'
     +'<div class="auth-btn" id="authBtn"></div><p class="auth-err" id="authErr" role="alert" hidden></p>'
     +'<p class="hint auth-h">Only your name and email are used. Your fee records stay on this device.</p>'
-    +'<button type="button" class="link auth-link" data-act="authTrouble">Trouble signing in?</button></div></div>';
+    +'<button type="button" class="link auth-link" data-act="authTrouble">Trouble signing in?</button>'
+    +'<div class="hint auth-help" id="authHelp" hidden><p>Check your internet connection and tap the button again. Use the Google account you normally use. If Google shows an error about the website address, the address must be added to the app\'s Google settings (Authorized JavaScript origins).</p><button type="button" class="link" data-act="authRetry">Reload the sign-in button</button></div></div></div>';
   document.body.classList.add('lock');
   authRenderButton($('#authBtn'),c=>{
     authSet({session:authSessionOf(c,Date.now())});
@@ -2753,53 +2756,27 @@ function authGate(){
 /* ---------- Settings section ---------- */
 function authSettingsHtml(){
   const st=authLoad(),ok=authSessionOk(st,Date.now());
-  let h='<h3 class="sub-h">Google sign-in</h3>';
-  if(!authCanRun()){
-    return h+'<p class="msg small">Google sign-in works on your website address (https) and in the phone app once it is set up. It is not active in this preview.</p>';
-  }
-  if(st.enabled&&st.clientId){
-    h+='<p class="msg small">Sign-in is <b>on</b>.'+(ok?' Signed in as <b>'+esc(st.session.name)+'</b> ('+esc(st.session.email)+').':'')+'</p>'
-      +'<div class="stack"><button type="button" class="btn btn-ghost" data-act="authSignOut">Sign out</button>'
-      +'<button type="button" class="btn btn-danger-ghost" data-act="authOff">Turn off Google sign-in</button></div>';
-    return h;
-  }
-  h+='<p class="msg small">Ask people to sign in with Google before the app opens. Paste your Google Client ID, then sign in once to turn it on.</p>'
-    +'<div class="fld"><label for="authClient">Google Client ID</label><input id="authClient" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="1234567890-abc.apps.googleusercontent.com" value="'+esc(st.clientId)+'"></div>'
-    +'<button type="button" class="btn btn-ghost" data-act="authSaveId">Save Client ID</button>';
-  if(st.clientId)h+='<div class="auth-set"><p class="msg small top-gap">Now sign in once to turn sign-in on:</p><div class="auth-btn" id="authSetBtn"></div><p class="auth-err" id="authSetErr" role="alert" hidden></p></div>';
-  return h;
+  const h='<h3 class="sub-h">Google account</h3>';
+  if(!authCanRun())return h+'<p class="msg small">Google sign-in is active on your website address (https) and in the phone app once it is set up. It is not active in this preview.</p>';
+  return h+'<p class="msg small">'+(ok?'Signed in as <b>'+esc(st.session.name)+'</b> ('+esc(st.session.email)+').':'Not signed in.')+'</p>'
+    +'<button type="button" class="btn btn-ghost" data-act="authSignOut">Sign out</button>';
 }
 function authMountSettings(){
   const sec=document.createElement('div');sec.id='authSec';sec.innerHTML=authSettingsHtml();
   const anchor=document.querySelector('.sheet-body [data-act="appearance"]');
-  if(!anchor)return;
-  anchor.insertAdjacentElement('afterend',sec);
-  const st=authLoad(),btn=$('#authSetBtn');
-  if(btn&&authCanRun()&&!st.enabled)authRenderButton(btn,c=>{
-    authSet({enabled:true,session:authSessionOf(c,Date.now())});
-    toast('Google sign-in is on. Signed in as '+c.email);
-    const s=$('#authSec');if(s)s.innerHTML=authSettingsHtml();
-  },m=>{const e=$('#authSetErr');if(e){e.textContent=m;e.hidden=false;}});
+  if(anchor)anchor.insertAdjacentElement('afterend',sec);
 }
 const _openSettingsBase=openSettings;
 openSettings=function(){_openSettingsBase.apply(this,arguments);try{authMountSettings();}catch(e){console.error(e);}};
 
 Object.assign(ACT,{
-  authSaveId:()=>{
-    const v=($('#authClient').value||'').trim();
-    if(!AUTH_ID_RE.test(v)){toast('That does not look like a Google Client ID. It ends with .apps.googleusercontent.com');return;}
-    authSet({clientId:v,enabled:false});toast('Client ID saved');openSettings();
-  },
-  authRetry:()=>{if($('#authRoot').firstChild)authShowLogin();else openSettings();},
+  authRetry:()=>{if($('#authRoot').firstChild)authShowLogin();},
   authSignOut:()=>{authSet({session:null});try{if(window.google&&google.accounts)google.accounts.id.disableAutoSelect();}catch(e){}location.reload();},
-  authOff:()=>{if(confirm('Turn off Google sign-in? The app will open without signing in.')){authSet({enabled:false,session:null});toast('Google sign-in is off');const s=$('#authSec');if(s)s.innerHTML=authSettingsHtml();}},
   authTrouble:()=>{
-    if(confirm('Turn off Google sign-in on this device? Your students and fees are not deleted. You can switch it on again in Settings.')){
-      authSet({enabled:false,session:null});location.reload();
-    }
+    const e=$('#authHelp');if(e)e.hidden=!e.hidden;
   }
 });
-if(typeof module!=='undefined'&&module.exports)module.exports={authDecode,authCheck,authSessionOf,authSessionOk,AUTH_ID_RE};
+if(typeof module!=='undefined'&&module.exports)module.exports={authDecode,authCheck,authSessionOf,authSessionOk,AUTH_CLIENT_ID};
 
 /* Native layer for the Android / iOS app (Capacitor). In a normal browser or the web artifact this does nothing.
    Capacitor injects its plugins into window.Capacitor.Plugins, so no bundler is needed. */
