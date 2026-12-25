@@ -1021,6 +1021,23 @@ function paymentRows(students){
   list.forEach(x=>rows.push([receiptNo(x.p),x.p.date,x.s.name,classLabel(x.s),monthLabel(x.mk),x.p.void?0:x.p.amount,allocText(x.info.alloc),x.info.balance,x.info.status,x.p.mode,(x.p.void?'CANCELLED ':'')+(x.p.notes||'')]));
   return rows;
 }
+/* Everything saved, in one table (one row per fee month; a student with no fee yet still gets one row). */
+function allDataRows(students,today,soon,bl){
+  bl=bl||(()=>'');
+  const rows=[['Student Name','Class','Batch','Parent / Guardian','Mobile','Monthly Fee','Joining Date','First Due Date','Active','Student Notes','Fee Month','Fee Amount','Carried In','Total Payable','Due Date','Paid Against This Month','Remaining This Month','Status','Receipt Nos','Last Payment Date','Last Payment Mode']];
+  const order=students.slice().sort((a,b)=>CLASSES.indexOf(classKey(a))-CLASSES.indexOf(classKey(b))||a.name.localeCompare(b.name));
+  for(const s of order){
+    const head=[s.name,classLabel(s),bl(s),s.parent||'',s.mobile||'',s.monthlyFee,s.joinDate||'',s.dueAnchor||'',s.active===false?'No':'Yes',s.notes||''];
+    const fees=flattenFees([s]);
+    if(!fees.length){rows.push(head.concat(['','','','','','','','','','','']));continue;}
+    for(const f of fees){
+      const st=feeStatus(f,today,soon),lp=lastPayment(f);
+      rows.push(head.concat([monthLabel(f.month),f.amount,f.carriedIn,f.payable,f.dueDate,st.paid,st.remaining,statusLabel(st)+(st.overdue?' (overdue)':''),
+        (f.payments||[]).filter(isLive).map(receiptNo).join(' '),lp?lp.date:'',lp?lp.mode:'']));
+    }
+  }
+  return rows;
+}
 function studentRows(students,bl){
   bl=bl||(()=>'');
   const rows=[['Name','Class','Batch','Parent','Mobile','Monthly Fee','Joining Date','Due Day','Active','Notes']];
@@ -1288,6 +1305,17 @@ async function copyText(v){
     toast(ok?'Copied':'Select the text and copy it');
   }catch(e){toast('Select the text and copy it');}
 }
+/* Plain web page (GitHub Pages, any phone or desktop browser): save through the browser's own download. */
+function browserDownload(name,data){
+  try{
+    const blob=data instanceof Blob?data:new Blob([data]);
+    const url=URL.createObjectURL(blob),a=document.createElement('a');
+    if('download' in a){a.href=url;a.download=name;a.rel='noopener';a.style.display='none';document.body.appendChild(a);a.click();a.remove();}
+    else{window.open(url,'_blank');}
+    setTimeout(()=>URL.revokeObjectURL(url),60000);
+    return true;
+  }catch(e){console.error(e);toast('Could not save the file.');return false;}
+}
 async function saveFile(name,data){
   if(window.NativeBridge){
     try{return await window.NativeBridge.saveFile(name,data);}
@@ -1295,7 +1323,7 @@ async function saveFile(name,data){
   }
   let dl=null;
   try{dl=window.claude&&window.claude.use?await window.claude.use('downloads'):null;}catch(e){}
-  if(!dl){toast('Saving files is not available in this view.');return false;}
+  if(!dl)return browserDownload(name,data);
   try{await dl.save({filename:name,data});return true;}
   catch(e){if(!(e&&e.code==='declined'))toast('Could not save the file.');return false;}
 }
@@ -1614,6 +1642,7 @@ Scr.reports={
         +'<div class="strip one"><div><span>Total paid</span><b class="c-ok">'+inr(sumBy(pays,x=>+x.p.amount))+'</b></div></div>':'<div class="none">No payments recorded for '+esc(s.name)+'.</div>';
     }
     h+='<h2 class="sec">Download</h2><div class="stack">'
+      +'<button class="btn btn-ghost" data-act="exportCsv" data-v="all">Download Excel (CSV) · all data</button>'
       +'<button class="btn btn-ghost" data-act="exportCsv" data-v="ledger">Fee ledger · '+monthLabel(m)+' (CSV)</button>'
       +'<button class="btn btn-ghost" data-act="exportCsv" data-v="pending">Pending and overdue fees (CSV)</button>'
       +'<button class="btn btn-ghost" data-act="exportCsv" data-v="payments">All payments (CSV)</button>'
@@ -2214,7 +2243,8 @@ function openSettings(){
       ?'Saved on this device only. Download a backup regularly and keep it somewhere safe.'
       :'Saved with this page and available on any device where you open it while signed in. Past months are never deleted.')+'</p>'
     +'<p class="msg small">Last backup: '+(S.settings.lastBackup?fmtDateFull(S.settings.lastBackup):'none yet')+'</p>'
-    +'<div class="stack"><button class="btn btn-ghost" data-act="backup">Download full backup (JSON)</button>'
+    +'<div class="stack"><button class="btn btn-ghost" data-act="exportCsv" data-v="all">Download Excel (CSV)</button>'
+    +'<button class="btn btn-ghost" data-act="backup">Download full backup (JSON)</button>'
     +'<label class="btn btn-ghost filebtn" for="rs_file">Restore from backup<input id="rs_file" type="file" accept=".json,application/json" data-chg="restoreFile"></label>'
     +(hasSample?'<button class="btn btn-danger-ghost" data-act="askRemoveSample">Remove sample students</button>':'<button class="btn btn-ghost" data-act="sample">Add sample students</button>')
     +'</div>');
@@ -2329,6 +2359,7 @@ const ACT={
     let rows,name;
     if(k==='ledger'){rows=ledgerRows(S.students,UI.month,TODAY,soon,batchLabel);name='fee-ledger-'+UI.month;}
     else if(k==='pending'){rows=pendingRows(S.students,TODAY,soon);name='pending-and-overdue-'+TODAY;}
+    else if(k==='all'){rows=allDataRows(S.students,TODAY,soon,batchLabel);name='kids-tuition-all-data-'+TODAY;}
     else if(k==='payments'){rows=paymentRows(S.students);name='all-payments-'+TODAY;}
     else{rows=studentRows(S.students,batchLabel);name='students-'+TODAY;}
     if(await saveFile(name+'.csv',new Blob([toCsv(rows)],{type:'text/csv'})))toast('File saved');
